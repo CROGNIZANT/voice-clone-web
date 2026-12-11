@@ -1,0 +1,207 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>INSISTOR Demo</title>
+  <link rel="icon" href="./favicon.svg" type="image/svg+xml">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="./styles.css" />
+</head>
+<body>
+  <div class="page">
+    <header class="header">
+      <div class="logo-wrap" aria-label="INSISTOR">
+        <span class="logo-emoji">🤠</span>
+        <div class="logo-text">
+          <div class="logo-title">INSISTOR</div>
+          <div class="logo-sub">Realistic TTS & Voice Cloning</div>
+        </div>
+      </div>
+    </header>
+
+    <section class="intro cardish">
+      <p><strong>Voice Clone — Three Modes of Speech Generation:</strong></p>
+      <p>🎨 <strong>Voice Design</strong> — Create a brand-new voice<br>
+      No reference audio required. Describe the desired voice characteristics (gender, age, tone, emotion, pace …) in <strong>Control Instruction</strong>, and Voice Clone will craft a unique voice from your description alone.</p>
+      <p>🎛️ <strong>Controllable Cloning</strong> — Clone a voice with optional style guidance<br>
+      Upload a reference audio clip, then use <strong>Control Instruction</strong> to steer emotion, speaking pace, and overall style while preserving the original timbre.</p>
+      <p>🎙️ <strong>Ultimate Cloning</strong> — Reproduce every vocal nuance through audio continuation<br>
+      Turn on <strong>Ultimate Cloning Mode</strong> and provide (or auto-transcribe) the reference audio's transcript. The model treats the reference clip as a spoken prefix and seamlessly <strong>continues</strong> from it, faithfully preserving every vocal detail. Note: This mode will disable Control Instruction.</p>
+    </section>
+
+    <main class="main-grid">
+      <div class="left-col">
+        <div class="panel">
+          <label class="field-label">🎤 Reference Audio (optional — upload for cloning)</label>
+          <div class="audio-uploader" id="audioUploader">
+            <input type="file" id="referenceAudio" accept="audio/*" hidden>
+            <div class="audio-uploader-empty" id="audioEmpty">
+              <div class="audio-empty-icon">
+                <svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M12 3v10"/><path d="M8 11l4 4 4-4"/><path d="M4 17v2h16v-2"/></svg>
+              </div>
+              <div class="audio-empty-text">Drop Audio Here<br><span>- or -</span><br>Click to Upload</div>
+            </div>
+            <div class="audio-uploader-filled" id="audioFilled">
+              <div class="audio-file-row">
+                <div class="audio-file-meta">
+                  <div class="audio-file-name" id="audioFileName">reference.wav</div>
+                  <div class="audio-file-size" id="audioFileSize"></div>
+                </div>
+                <button type="button" class="icon-btn" id="clearAudioBtn" title="Remove audio" aria-label="Remove audio">✕</button>
+              </div>
+              <audio id="referencePreview" controls preload="metadata"></audio>
+            </div>
+          </div>
+        </div>
+
+        <div class="panel">
+          <div class="toggle-row">
+            <label class="switch">
+              <input type="checkbox" id="ultimateMode">
+              <span class="slider"></span>
+            </label>
+            <div class="toggle-text">
+              <div class="toggle-title">🎙️ Ultimate Cloning Mode (transcript-guided cloning)</div>
+              <div class="toggle-desc">Auto-transcribes reference audio for every vocal nuance reproduced. Control Instruction will be disabled when active.</div>
+            </div>
+          </div>
+
+          <div id="promptTextWrap" class="hidden" style="margin-top:14px;">
+            <label class="field-label">Transcript of Reference Audio (auto-filled via ASR, editable)</label>
+            <textarea id="promptText" class="text-input" rows="3" placeholder="The transcript of your reference audio will appear here …"></textarea>
+          </div>
+        </div>
+
+        <div class="panel">
+          <label class="field-label">🎛️ Control Instruction (optional — supports Chinese & English)</label>
+          <textarea id="controlInstruction" class="text-input" rows="3" placeholder="e.g. A warm young woman / 年轻女性，温柔甜美 / Excited and fast-paced"></textarea>
+        </div>
+
+        <div class="panel">
+          <label class="field-label">✍️ Target Text — the content to speak</label>
+          <textarea id="targetText" class="text-input" rows="5">Voice Clone is a creative multilingual TTS project, designed to generate highly realistic speech.</textarea>
+        </div>
+
+        <details class="panel accordion" id="advancedPanel">
+          <summary class="accordion-summary">
+            <span class="accordion-icon">⚙️</span>
+            <span>Advanced Settings</span>
+            <span class="accordion-chevron">▾</span>
+          </summary>
+          <div class="accordion-body">
+            <div class="toggle-row compact">
+              <label class="switch">
+                <input type="checkbox" id="denoise">
+                <span class="slider"></span>
+              </label>
+              <div class="toggle-text">
+                <div class="toggle-title">Reference audio enhancement</div>
+                <div class="toggle-desc">Apply ZipEnhancer denoising to the reference audio before cloning</div>
+              </div>
+            </div>
+
+            <div class="toggle-row compact">
+              <label class="switch">
+                <input type="checkbox" id="normalize">
+                <span class="slider"></span>
+              </label>
+              <div class="toggle-text">
+                <div class="toggle-title">Text normalization</div>
+                <div class="toggle-desc">Normalize numbers, dates, and abbreviations via wetext</div>
+              </div>
+            </div>
+
+            <div class="slider-field">
+              <div class="slider-field-top">
+                <label class="field-label" for="cfgValue">CFG (guidance scale)</label>
+                <input type="number" id="cfgValueNum" class="num-input" min="1" max="3" step="0.1" value="2.0">
+              </div>
+              <input type="range" id="cfgValue" min="1" max="3" step="0.1" value="2.0">
+              <div class="field-help">Higher → closer to the prompt / reference; lower → more creative variation</div>
+            </div>
+
+            <div class="slider-field">
+              <div class="slider-field-top">
+                <label class="field-label" for="ditSteps">LocDiT flow-matching steps</label>
+                <input type="number" id="ditStepsNum" class="num-input" min="1" max="50" step="1" value="10">
+              </div>
+              <input type="range" id="ditSteps" min="1" max="50" step="1" value="10">
+              <div class="field-help">LocDiT flow-matching steps — more steps → maybe better audio quality, but slower</div>
+            </div>
+
+            <div class="seed-grid">
+              <div class="slider-field">
+                <div class="slider-field-top">
+                  <label class="field-label" for="seedValue">Seed</label>
+                </div>
+                <input type="number" id="seedValue" class="text-input seed-input" value="42" step="1">
+                <div class="field-help">Seed used for reproducible generation. Updated with the actual successful seed after generation.</div>
+              </div>
+              <div class="toggle-row compact seed-toggle">
+                <label class="switch">
+                  <input type="checkbox" id="randomSeed" checked>
+                  <span class="slider"></span>
+                </label>
+                <div class="toggle-text">
+                  <div class="toggle-title">Random Seed</div>
+                  <div class="toggle-desc">Generate a new seed before each inference run.</div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </details>
+
+        <button id="generateBtn" class="generate-btn" type="button">
+          <span class="btn-spinner" aria-hidden="true"></span>
+          <span class="btn-label">🔊 Generate Speech</span>
+        </button>
+        <div id="statusLine" class="status-line" role="status" aria-live="polite"></div>
+      </div>
+
+      <div class="right-col">
+        <div class="panel output-panel">
+          <div class="output-head">
+            <div class="field-label" style="margin:0;">Generated Audio</div>
+            <span class="pill" id="modelPill">Model: loading…</span>
+          </div>
+          <div class="output-audio-wrap">
+            <div class="output-placeholder" id="outputPlaceholder">
+              <div class="output-placeholder-icon">
+                <svg width="42" height="42" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M3 10v4M7 7v10M11 4v16M15 7v10M19 10v4"/></svg>
+              </div>
+              <div class="output-placeholder-title">Your generated speech will appear here</div>
+              <div class="output-placeholder-sub">Enter text, choose a mode, then click Generate Speech.</div>
+            </div>
+            <audio id="outputAudio" controls preload="metadata" class="hidden"></audio>
+          </div>
+          <div class="output-meta" id="outputMeta"></div>
+        </div>
+
+        <div class="examples cardish">
+          <hr class="sep">
+          <p><strong>💡 Voice Description Examples:</strong><br>Try the following Control Instructions to explore different voices:</p>
+          <p><strong>Example 1 — Gentle &amp; Melancholic Girl</strong><br>
+          <code>Control Instruction</code>: <em>"A young girl with a soft, sweet voice. Speaks slowly with a melancholic, slightly tsundere tone."</em><br>
+          <code>Target Text</code>: <em>"I never asked you to stay… It's not like I care or anything. But… why does it still hurt so much now that you're gone?"</em></p>
+          <p><strong>Example 2 — Laid-Back Surfer Dude</strong><br>
+          <code>Control Instruction</code>: <em>"Relaxed young male voice, slightly nasal, lazy drawl, very casual and chill."</em><br>
+          <code>Target Text</code>: <em>"Dude, did you see that set? The waves out there are totally gnarly today. Just catching barrels all morning — it's like, totally righteous, you know what I mean?"</em></p>
+        </div>
+      </div>
+    </main>
+
+    <footer class="footer">
+      <span>🤠 INSISTOR Demo</span>
+      <span class="footer-dot">•</span>
+      <a href="https://github.com/CROGNIZANT/voice-clone" target="_blank" rel="noopener">Source repo</a>
+      <span class="footer-dot">•</span>
+      <span id="footerStatus">Ready</span>
+    </footer>
+  </div>
+
+  <script src="./app.js"></script>
+</body>
+</html>
